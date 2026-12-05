@@ -41,15 +41,14 @@ const SPARK_COUNT = 2000;
 const STAR_COUNT = 7000;
 const SNOW_COUNT = 2200;
 const LIGHT_COUNT = 1200;
-const IVY_PATTERN_INDEX = 6; // 从索引 1 起按到第 5 下恰好命中艾维轮廓
 
 let scene, camera, renderer, composer, controls;
 let particles, sparkles, stars, snow, lights;
 let baseParticleColors, baseLightColors;
 let ivyParticleColorsCache = null, ivyLightColorsCache = null;
 let clock = new THREE.Clock();
-// 默认从第 2 种圣诞树形态开始（索引 1 -> 疏朗星环树）
-let currentPattern = 1, activeTargetPattern = 1, clickCount = 0;
+// 开场从疏朗星环树开始（索引 0），依次遍历全部 9 种圣诞树后，最后一个形态为艾维轮廓
+let currentPattern = 0, activeTargetPattern = 0, clickCount = 0;
 let isTrans = false, prog = 0;
 let morphSpeed = 0.02; // 放缓变形速度，使粒子重组过程更柔和
 let lastIvyYaw = 0;
@@ -370,7 +369,7 @@ function christmasTreeLollipop(n) {
     return normalise(pts.slice(0,n), 60);
 }
 
-/* 艾维（时空之影）3D 粒子轮廓形态（第 5 次点击触发，完全沿用圣诞树原版着色与特效） */
+/* 艾维（时空之影）3D 粒子轮廓形态（位于全部形态队列最后，作为压轴彩蛋） */
 function buildRotatedIvyCoords(rawPositions, count, yawRad) {
     const out = new Float32Array(count * 3);
     const ca = Math.cos(yawRad);
@@ -470,19 +469,20 @@ function ivySilhouette(n, yawRad = lastIvyYaw) {
     return pts;
 }
 
-/* 全部粒子形态列表（索引 6 为第 5 次点击触发的艾维轮廓） */
+/* 全部粒子形态列表（前 9 个为圣诞树形态，最后 1 个压轴为艾维轮廓） */
 const PATTERNS = [
-    christmasTreeClassic,
     christmasTreeSparse,
     christmasTreeOrnaments,
     christmasTreeStacked,
     christmasTreeSpiral,
     christmasTreeBonsai,
-    ivySilhouette,
     christmasTreeCandy,
     christmasTreeFrosted,
-    christmasTreeLollipop
+    christmasTreeLollipop,
+    christmasTreeClassic,
+    ivySilhouette
 ];
+const IVY_PATTERN_INDEX = PATTERNS.length - 1;
 
 /* ---------- 视觉粒子系统与柔和着色器 ---------- */
 
